@@ -1,25 +1,69 @@
 import { waitUntil } from '@vercel/functions';
 import { processMessage } from '../lib/process.js';
 
-const users = { '0527680905': 'rlayosh@gmail.com' };
+const db = async (path, options = {}) => {
+  const res = await fetch(process.env.SUPABASE_URL + '/rest/v1/' + path, {
+    ...options,
+    headers: {
+      apikey: process.env.SUPABASE_KEY,
+      'Content-Type': 'application/json',
+      ...options.headers
+    }
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const text = await res.text();
+  return text ? JSON.parse(text) : [];
+};
 
-export default function handler(req, res) {
-  const { ApiPhone, rec, hangup } = req.query;
+// ימות שולח את הערך האחרון בסוף
+const last = (value) => Array.isArray(value) ? value.at(-1) : value;
+
+export default async function handler(req, res) {
   const reply = (text) => {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.send(text);
   };
+  const phone = String(last(req.query.ApiPhone) || '').replace(/\D/g, '');
+  const rec = last(req.query.rec);
+  const code = last(req.query.code);
+  if (last(req.query.hangup) === 'yes') return reply('ok');
 
-  const email = users[ApiPhone];
-  if (!email) return reply('id_list_message=t-המספר אינו רשום במערכת');
+  try {
+    const [user] = await db(`users?phone=eq.${phone}&select=email`);
 
-  if (!rec) {
-    if (hangup === 'yes') return reply('ok');
-    return reply('read=t-נא להקליט את ההודעה=rec,no,record');
+    // משתמש רשום: הקלטת הודעה
+    if (user) {
+      if (code) return reply('id_list_message=t-נרשמת בהצלחה');
+      if (!rec) return reply('read=t-נא להקליט את ההודעה=rec,no,record');
+      waitUntil(processMessage(rec, phone, user.email).catch(console.error));
+      return reply('id_list_message=t-ההודעה התקבלה');
+    }
+
+    // ממתין לאימות: הקשת קוד
+    const since = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+    const [wait] = await db(`pending?phone=eq.${phone}&created_at=gt.${since}`);
+    if (!wait || wait.attempts >= 5)
+      return reply('id_list_message=t-יש להירשם באתר ולקבל קוד');
+    if (!code) return reply('read=t-נא להקיש את הקוד=code,no,6,6,10,No');
+
+    const counted = await db(
+      `pending?phone=eq.${phone}&attempts=eq.${wait.attempts}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ attempts: wait.attempts + 1 })
+      });
+    if (!counted.length || code !== wait.code)
+      return reply('id_list_message=t-הקוד שגוי נא להתקשר שוב');
+
+    await db('users', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates' },
+      body: JSON.stringify({ phone, email: wait.email })
+    });
+    await db(`pending?phone=eq.${phone}`, { method: 'DELETE' });
+    return reply('id_list_message=t-נרשמת בהצלחה');
+  } catch (error) {
+    console.error(error);
+    return reply('id_list_message=t-יש תקלה נא לנסות שוב מאוחר יותר');
   }
-
-  if (hangup !== 'yes') {
-    waitUntil(processMessage(rec, ApiPhone, email).catch(console.error));
-  }
-  return reply('id_list_message=t-ההודעה התקבלה');
 }
