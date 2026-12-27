@@ -1,3 +1,4 @@
+
 import nodemailer from 'nodemailer';
 import { randomInt } from 'node:crypto';
 
@@ -50,9 +51,9 @@ export default async function handler(req, res) {
       from: process.env.MAIL_USER,
       to: email,
       subject: 'קוד ההרשמה שלך',
-      text: `הקוד שלך: ${code}\nהתקשרו לקו מהמספר ${phone} והקישו את הקוד.`
+      text: `קוד הרישום שלכם: ${code}\nהתקשרו לקו 0795240834 מהמספר ${phone}, הזינו את הקוד פעם אחת והתחילו ליהנות מהשירות.\n\nשימו לב: השירות ניסיוני ובחינם כרגע!`
     });
-    return say(200, 'הקוד נשלח למייל. התקשרו לקו והקישו אותו');
+    return say(200, 'קוד הרישום שלכם נשלח למייל. התקשרו לקו 0795240834, הזינו את הקוד פעם אחת והתחילו ליהנות מהשירות. שימו לב: השירות ניסיוני ובחינם כרגע!');
   } catch (error) {
     console.error(error);
     return say(500, 'משהו השתבש, נסו שוב');
