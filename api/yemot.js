@@ -61,7 +61,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({ phone, email: wait.email })
     });
     await db(`pending?phone=eq.${phone}`, { method: 'DELETE' });
-    return reply('id_list_message=t-נרשמת בהצלחה');
+    return reply('id_list_message=t-ההודעה התקבלה בהצלחה. תודה שהשתמשתם ב-TalkMail');
   } catch (error) {
     console.error(error);
     return reply('id_list_message=t-יש תקלה נא לנסות שוב מאוחר יותר');
