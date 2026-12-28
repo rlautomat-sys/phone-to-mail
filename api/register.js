@@ -1,4 +1,3 @@
-
 import nodemailer from 'nodemailer';
 import { randomInt } from 'node:crypto';
 
@@ -16,8 +15,11 @@ export default async function handler(req, res) {
   const say = (status, message) => res.status(status).json({ message });
   if (req.method !== 'POST') return say(405, 'בקשה לא תקינה');
 
+  const name = String(req.body?.name || '').trim().slice(0, 60);
   const phone = String(req.body?.phone || '').replace(/\D/g, '');
   const email = String(req.body?.email || '').trim().toLowerCase();
+  const consent = req.body?.consent === true;
+  if (name.length < 2) return say(400, 'נא להזין שם');
   if (!/^0\d{8,9}$/.test(phone)) return say(400, 'מספר הטלפון לא תקין');
   if (!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/.test(email))
     return say(400, 'כתובת המייל לא תקינה');
@@ -38,8 +40,8 @@ export default async function handler(req, res) {
     const saved = await db('pending', {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates' },
-      body: JSON.stringify({ phone, email, code, attempts: 0,
-        created_at: new Date().toISOString() })
+      body: JSON.stringify({ phone, email, name, marketing_consent: consent,
+        code, attempts: 0, created_at: new Date().toISOString() })
     });
     if (!saved.ok) throw new Error(await saved.text());
 
@@ -51,7 +53,7 @@ export default async function handler(req, res) {
       from: process.env.MAIL_USER,
       to: email,
       subject: 'קוד ההרשמה שלך',
-      text: `קוד הרישום שלכם: ${code}\nהתקשרו לקו 0795240834 מהמספר ${phone}, הזינו את הקוד פעם אחת והתחילו ליהנות מהשירות.\n\nשימו לב: השירות ניסיוני ובחינם כרגע!`
+      text: `שלום ${name},\nקוד הרישום שלכם: ${code}\nהתקשרו לקו 0795240834 מהמספר ${phone}, הזינו את הקוד פעם אחת והתחילו ליהנות מהשירות.\n\nשימו לב: השירות ניסיוני ובחינם כרגע!`
     });
     return say(200, 'קוד הרישום שלכם נשלח למייל. התקשרו לקו 0795240834, הזינו את הקוד פעם אחת והתחילו ליהנות מהשירות. שימו לב: השירות ניסיוני ובחינם כרגע!');
   } catch (error) {
