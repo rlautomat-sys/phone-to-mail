@@ -50,7 +50,7 @@ export default async function handler(req, res) {
       auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS }
     });
     await mailer.sendMail({
-      from: process.env.MAIL_USER,
+           from: `"TalkMail" <${process.env.MAIL_USER}>`,
       to: email,
       subject: 'קוד ההרשמה שלך',
       text: `שלום ${name},\nקוד הרישום שלכם: ${code}\nהתקשרו לקו 0795420834 מהמספר ${phone}, הזינו את הקוד פעם אחת והתחילו ליהנות מהשירות.\n\nשימו לב: השירות ניסיוני ובחינם כרגע!`
