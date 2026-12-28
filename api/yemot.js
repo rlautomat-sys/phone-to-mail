@@ -1,3 +1,4 @@
+
 import { waitUntil } from '@vercel/functions';
 import { processMessage } from '../lib/process.js';
 
@@ -23,7 +24,8 @@ export default async function handler(req, res) {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.send(text);
   };
-  const phone = String(last(req.query.ApiPhone) || '').replace(/\D/g, '');
+  const phone = String(last(req.query.ApiPhone) || '')
+    .replace(/\D/g, '').replace(/^972/, '0');
   const rec = last(req.query.rec);
   const code = last(req.query.code);
   if (last(req.query.hangup) === 'yes') return reply('ok');
@@ -31,13 +33,12 @@ export default async function handler(req, res) {
   try {
     const [user] = await db(`users?phone=eq.${phone}&select=email`);
 
-       // משתמש רשום: הקלטת הודעה
+    // משתמש רשום: הקלטת הודעה
     if (user) {
       if (code) return reply('id_list_message=t-נרשמת בהצלחה');
       if (!rec) return reply('read=t-שלום הגעתם לטוקמייל הקליטו את הודעתכם ושלחו אותה למייל=rec,no,record');
       waitUntil(processMessage(rec, phone, user.email).catch(console.error));
       return reply('id_list_message=t-ההודעה התקבלה');
-    }
     }
 
     // ממתין לאימות: הקשת קוד
@@ -45,7 +46,7 @@ export default async function handler(req, res) {
     const [wait] = await db(`pending?phone=eq.${phone}&created_at=gt.${since}`);
     if (!wait || wait.attempts >= 5)
       return reply('id_list_message=t-יש להירשם באתר ולקבל קוד');
-    if (!code) return reply('read=t-נא להקיש את הקוד=code,no,6,6,10,No');
+    if (!code) return reply('read=t-נא להקיש את הקוד ובסיום סולמית=code,no,6,1,15,Number,no,no');
 
     const counted = await db(
       `pending?phone=eq.${phone}&attempts=eq.${wait.attempts}`, {
@@ -59,7 +60,7 @@ export default async function handler(req, res) {
     await db('users', {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates' },
-            body: JSON.stringify({
+      body: JSON.stringify({
         phone,
         email: wait.email,
         name: wait.name,
@@ -68,7 +69,7 @@ export default async function handler(req, res) {
       })
     });
     await db(`pending?phone=eq.${phone}`, { method: 'DELETE' });
-    return reply('id_list_message=t-ההודעה התקבלה בהצלחה. תודה שהשתמשתם ב-TalkMail');
+    return reply('id_list_message=t-נרשמת בהצלחה תודה שהשתמשתם בטוקמייל');
   } catch (error) {
     console.error(error);
     return reply('id_list_message=t-יש תקלה נא לנסות שוב מאוחר יותר');
