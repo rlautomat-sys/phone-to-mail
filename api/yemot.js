@@ -33,7 +33,7 @@ export default async function handler(req, res) {
 
     // משתמש רשום: הקלטת הודעה
     if (user) {
-      if (code) return reply('id_list_message=t-נרשמת בהצלחה');
+          if (!code) return reply('read=t-נא להקיש את הקוד ובסיום סולמית=code,no,6,1,15,Number,no,no');
       if (!rec) return reply('read=t-הגעתם ל-TalkMail. הקליטו את ההודעה שתישלח למייל=rec,no,record');
       waitUntil(processMessage(rec, phone, user.email).catch(console.error));
       return reply('id_list_message=t-ההודעה התקבלה');
