@@ -58,7 +58,13 @@ export default async function handler(req, res) {
     await db('users', {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates' },
-      body: JSON.stringify({ phone, email: wait.email })
+            body: JSON.stringify({
+        phone,
+        email: wait.email,
+        name: wait.name,
+        marketing_consent: wait.marketing_consent,
+        consent_at: wait.marketing_consent ? new Date().toISOString() : null
+      })
     });
     await db(`pending?phone=eq.${phone}`, { method: 'DELETE' });
     return reply('id_list_message=t-ההודעה התקבלה בהצלחה. תודה שהשתמשתם ב-TalkMail');
