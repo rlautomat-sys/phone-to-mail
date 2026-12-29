@@ -46,7 +46,10 @@ export default async function handler(req, res) {
     const [wait] = await db(`pending?phone=eq.${phone}&created_at=gt.${since}`);
     if (!wait || wait.attempts >= 5)
       return reply('id_list_message=t-יש להירשם באתר ולקבל קוד');
-    if (!code) return reply('read=t-נא להקיש את הקוד ובסיום סולמית=code,no,6,1,15,Number,no,no');
+    if (!code) return reply('read=t-נא להמתין לסיום ההודעה ואז להקיש את הקוד בן שש הספרות שקיבלתם במייל ובסיום סולמית=code,no,6,1,15,Number,no,no');
+
+    // אבחון בלבד: אורך הקוד שהתקבל (הקוד עצמו לא נרשם)
+    console.log('code-entry length:', String(code).length);
 
     const counted = await db(
       `pending?phone=eq.${phone}&attempts=eq.${wait.attempts}`, {
