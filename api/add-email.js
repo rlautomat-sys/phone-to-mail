@@ -1,7 +1,9 @@
 import nodemailer from 'nodemailer';
 import { randomInt } from 'node:crypto';
 
-const LABELS = ['אישי', 'עבודה', 'בית', 'משרד', 'ראשי', 'נוסף'];
+// שם חופשי בעברית בלבד (אותיות ורווחים), כדי שההקראה בקו תהיה תקינה ובטוחה
+const cleanLabel = (value) => String(value || '').replace(/\s+/g, ' ').trim();
+const validLabel = (value) => /^[א-ת]+( [א-ת]+)*$/.test(value) && value.length >= 2 && value.length <= 15;
 
 const db = async (path, options = {}) => {
   const res = await fetch(process.env.SUPABASE_URL + '/rest/v1/' + path, {
@@ -31,12 +33,13 @@ export default async function handler(req, res) {
     // ---------- שלב 1: בקשה להוספת מייל שני ----------
     if (action === 'start') {
       const email2 = String(req.body?.email2 || '').trim().toLowerCase();
-      const label1 = String(req.body?.label1 || '');
-      const label2 = String(req.body?.label2 || '');
+      const label1 = cleanLabel(req.body?.label1) || 'ראשון';
+      const label2 = cleanLabel(req.body?.label2) || 'שני';
       if (!/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/.test(email2))
         return say(400, 'כתובת המייל לא תקינה');
-      if (!LABELS.includes(label1) || !LABELS.includes(label2) || label1 === label2)
-        return say(400, 'יש לבחור שני שמות שונים לכתובות');
+      if (!validLabel(label1) || !validLabel(label2))
+        return say(400, 'השמות צריכים להיות בעברית בלבד, 2 עד 15 אותיות');
+      if (label1 === label2) return say(400, 'יש לבחור שני שמות שונים לכתובות');
 
       const generic = 'אם המספר רשום, נשלחו שני קודים: אחד למייל הרשום ואחד למייל החדש. הזינו את שניהם כאן.';
 

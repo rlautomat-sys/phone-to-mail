@@ -17,6 +17,10 @@ const db = async (path, options = {}) => {
 };
 
 // ימות שולח את הערך האחרון בסוף
+// שם בעברית בלבד, כדי שלא יוכל לשבש את פקודת ימות המשיח
+const safeLabel = (value, fallback) =>
+  String(value || '').replace(/[^א-ת ]/g, '').trim().slice(0, 15) || fallback;
+
 const last = (value) => Array.isArray(value) ? value.at(-1) : value;
 
 export default async function handler(req, res) {
@@ -41,7 +45,7 @@ export default async function handler(req, res) {
       if (user.email2) {
         const choice = last(req.query.choice);
         if (choice !== '1' && choice !== '2')
-          return reply(`read=t-שלום הגעתם לטוקמייל לשליחה למייל ${user.label1 || 'ראשון'} הקישו 1 לשליחה למייל ${user.label2 || 'שני'} הקישו 2=choice,no,1,1,10,Number,no,no`);
+          return reply(`read=t-שלום הגעתם לטוקמייל לשליחה למייל ${safeLabel(user.label1, 'ראשון')} הקישו 1 לשליחה למייל ${safeLabel(user.label2, 'שני')} הקישו 2=choice,no,1,1,10,Number,no,no`);
         if (choice === '2') target = user.email2;
       }
       if (!rec) return reply(`read=t-${user.email2 ? '' : 'שלום הגעתם לטוקמייל '}הקליטו את הודעתכם באופן ברור ובסיום סולמית=rec,no,record`);

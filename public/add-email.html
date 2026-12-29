@@ -24,12 +24,14 @@
     <div id="step1">
       <input id="phone" type="tel" placeholder="מספר הטלפון הרשום">
       <input id="email2" type="email" placeholder="המייל השני" dir="ltr">
-      <label>איך נקרא למייל הרשום עכשיו?
-        <select id="label1"></select>
+      <label>שם למייל הרשום עכשיו
+        <input id="label1" type="text" maxlength="15" list="names" placeholder="למשל: אישי (אפשר להשאיר ריק)">
       </label>
-      <label>איך נקרא למייל השני?
-        <select id="label2"></select>
+      <label>שם למייל השני
+        <input id="label2" type="text" maxlength="15" list="names" placeholder="למשל: בית (אפשר להשאיר ריק)">
       </label>
+      <datalist id="names"><option value="אישי"><option value="בית"><option value="משרד"><option value="של אמא"><option value="של אבא"><option value="הראשי"><option value="הנוסף"></datalist>
+      <small style="margin-top:6px">בעברית בלבד. אם תשאירו ריק, נקרא להם "ראשון" ו"שני".</small>
       <button id="start">שלחו לי קודים</button>
     </div>
 
@@ -44,16 +46,11 @@
     </div>
 
     <p id="msg"></p>
-    <small>בקו תשמעו את השמות שבחרתם (למשל "אישי" ו"עבודה") ולא את הכתובות עצמן. שני הקודים נדרשים כדי שאף אחד לא יוכל להוסיף כתובת למספר שאינו שלו.</small>
+    <small>בקו תשמעו את השמות שבחרתם ולא את הכתובות עצמן. שני הקודים נדרשים כדי שאף אחד לא יוכל להוסיף כתובת למספר שאינו שלו.</small>
     <a class="back" href="/">חזרה לדף הראשי</a>
   </main>
   <script>
     const $ = (id) => document.getElementById(id);
-    const LABELS = ['אישי', 'עבודה', 'בית', 'משרד', 'ראשי', 'נוסף'];
-    for (const id of ['label1', 'label2'])
-      LABELS.forEach((l) => $(id).add(new Option(l, l)));
-    $('label2').value = 'עבודה';
-
     async function call(body) {
       const res = await fetch('/api/add-email', {
         method: 'POST',
