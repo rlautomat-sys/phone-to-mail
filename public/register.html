@@ -57,6 +57,14 @@
         });
         const data = await res.json();
         $('msg').textContent = data.message;
+        if (data.registered) {
+          const a = document.createElement('a');
+          a.href = '/add-email.html';
+          a.textContent = 'להוספת מייל שני לחצו כאן';
+          a.style.display = 'block';
+          a.style.marginTop = '8px';
+          $('msg').appendChild(a);
+        }
       } catch {
         $('msg').textContent = 'משהו השתבש, נסו שוב';
       }

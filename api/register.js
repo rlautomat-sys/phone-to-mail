@@ -16,7 +16,7 @@ const db = (path, options = {}) =>
   });
 
 export default async function handler(req, res) {
-  const say = (status, message) => res.status(status).json({ message });
+  const say = (status, message, extra = {}) => res.status(status).json({ message, ...extra });
   if (req.method !== 'POST') return say(405, 'בקשה לא תקינה');
 
   const name = String(req.body?.name || '').trim().slice(0, 60);
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
   try {
     const found = await db(`users?phone=eq.${phone}&select=phone`);
     if (!found.ok) throw new Error(await found.text());
-    if ((await found.json()).length) return say(400, 'המספר כבר רשום');
+    if ((await found.json()).length) return say(400, 'המספר כבר רשום. אפשר להתקשר ישירות לקו 0795420834 ולהקליט הודעה.', { registered: true });
 
     const since = new Date(Date.now() - 2 * 60 * 1000).toISOString();
     const filter = `or=(phone.eq.${phone},email.eq."${encodeURIComponent(email)}")`;
