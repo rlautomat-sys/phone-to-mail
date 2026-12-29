@@ -1,12 +1,14 @@
-name: דוח נרשמות
+name: Registration report
 on:
   schedule:
-    - cron: '0 5,9,13,17,21 * * *'   # UTC; כל ~4 שעות
+    - cron: '0 5,9,13,17,21 * * *'
   workflow_dispatch:
 jobs:
   report:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://phone-to-mail.vercel.app/api/report
+      - name: Send report
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://phone-to-mail.vercel.app/api/report
