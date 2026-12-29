@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ניהול חשבון – TalkMail</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; color: #222; padding: 20px; }
+    main { max-width: 360px; margin: 40px auto; background: white; padding: 24px; border-radius: 12px; }
+    input[type=text], input[type=tel], input[type=email], select, button { width: 100%; box-sizing: border-box; padding: 12px; margin-top: 10px; font-size: 16px; }
+    button { background: #1f6feb; color: white; border: 0; border-radius: 8px; }
+    button.danger { background: #d93025; }
+    button:disabled { opacity: .6; }
+    label { display: block; margin-top: 14px; font-size: 14px; }
+    small { display: block; margin-top: 14px; color: #666; }
+    a.back { display: block; margin-top: 18px; color: #1f6feb; font-size: 14px; }
+    .hide { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h2>ניהול חשבון</h2>
+    <div id="step1">
+      <input id="phone" type="tel" placeholder="מספר הטלפון הרשום">
+      <label>מה תרצו לעשות?
+        <select id="op">
+          <option value="change_email">להחליף את כתובת המייל הרשומה</option>
+          <option value="remove_email2">להסיר את המייל השני</option>
+          <option value="delete">למחוק את החשבון והנתונים</option>
+        </select>
+      </label>
+      <input id="newEmail" type="email" placeholder="כתובת המייל החדשה" dir="ltr">
+      <label id="delwrap" class="hide"><input id="delok" type="checkbox"> אני מבינה/מבין שהמחיקה סופית ולא ניתן לשחזר</label>
+      <button id="start">שלחו לי קוד</button>
+    </div>
+
+    <div id="step2" class="hide">
+      <label>קוד שנשלח למייל הרשום
+        <input id="codeOld" type="text" inputmode="numeric" maxlength="6" dir="ltr">
+      </label>
+      <label id="newwrap" class="hide">קוד שנשלח למייל החדש
+        <input id="codeNew" type="text" inputmode="numeric" maxlength="6" dir="ltr">
+      </label>
+      <button id="confirm">אישור</button>
+    </div>
+
+    <p id="msg"></p>
+    <small>הקודים נשלחים למייל הרשום כדי שרק בעלת החשבון תוכל לשנות אותו. אם אין לכם גישה למייל הרשום, אפשר לפנות אלינו.</small>
+    <a class="back" href="/">חזרה לדף הראשי</a>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const show = (id, on) => $(id).classList.toggle('hide', !on);
+    const sync = () => {
+      const op = $('op').value;
+      $('newEmail').style.display = op === 'change_email' ? 'block' : 'none';
+      show('delwrap', op === 'delete');
+      $('start').className = op === 'delete' ? 'danger' : '';
+    };
+    $('op').onchange = sync; sync();
+
+    async function call(body) {
+      const res = await fetch('/api/manage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      return res.json();
+    }
+
+    $('start').onclick = async () => {
+      if ($('op').value === 'delete' && !$('delok').checked) {
+        $('msg').textContent = 'יש לאשר שהמחיקה סופית';
+        return;
+      }
+      $('start').disabled = true;
+      $('msg').textContent = 'שולח...';
+      try {
+        const data = await call({
+          action: 'start', phone: $('phone').value, op: $('op').value, newEmail: $('newEmail').value
+        });
+        $('msg').textContent = data.message;
+        if (data.sent) { show('step2', true); show('newwrap', data.needNew); }
+      } catch { $('msg').textContent = 'משהו השתבש, נסו שוב'; }
+      $('start').disabled = false;
+    };
+
+    $('confirm').onclick = async () => {
+      $('confirm').disabled = true;
+      try {
+        const data = await call({
+          action: 'confirm', phone: $('phone').value,
+          codeOld: $('codeOld').value, codeNew: $('codeNew').value
+        });
+        $('msg').textContent = data.message;
+        if (data.done) { show('step1', false); show('step2', false); }
+      } catch { $('msg').textContent = 'משהו השתבש, נסו שוב'; }
+      $('confirm').disabled = false;
+    };
+  </script>
+</body>
+</html>
