@@ -34,7 +34,7 @@ export default async function handler(req, res) {
     return res.status(401).json({ message: 'לא מורשה' });
 
   try {
-    const columns = ['phone', 'name', 'email', 'marketing_consent', 'consent_at', 'created_at'];
+    const columns = ['phone', 'name', 'email', 'email2', 'label1', 'label2', 'marketing_consent', 'consent_at', 'created_at'];
     const users = await fetchAll('users', columns);
     const csv = '\uFEFF' + [columns.join(',')]
       .concat(users.map((u) => columns.map((c) => cell(u[c])).join(',')))

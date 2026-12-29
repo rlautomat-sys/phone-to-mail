@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>הוספת מייל שני – TalkMail</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; color: #222; padding: 20px; }
+    main { max-width: 360px; margin: 40px auto; background: white; padding: 24px; border-radius: 12px; }
+    input, select, button { width: 100%; box-sizing: border-box; padding: 12px; margin-top: 10px; font-size: 16px; }
+    button { background: #1f6feb; color: white; border: 0; border-radius: 8px; }
+    button:disabled { opacity: .6; }
+    label { display: block; margin-top: 14px; font-size: 14px; }
+    small { display: block; margin-top: 14px; color: #666; }
+    a.back { display: block; margin-top: 18px; color: #1f6feb; font-size: 14px; }
+    #step2 { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h2>הוספת מייל שני</h2>
+    <p style="font-size:14px;color:#555">אם יש לכם שני מיילים, תוכלו לבחור בכל שיחה לאיזה מהם לשלוח את ההודעה.</p>
+
+    <div id="step1">
+      <input id="phone" type="tel" placeholder="מספר הטלפון הרשום">
+      <input id="email2" type="email" placeholder="המייל השני" dir="ltr">
+      <label>איך נקרא למייל הרשום עכשיו?
+        <select id="label1"></select>
+      </label>
+      <label>איך נקרא למייל השני?
+        <select id="label2"></select>
+      </label>
+      <button id="start">שלחו לי קודים</button>
+    </div>
+
+    <div id="step2">
+      <label>קוד שנשלח למייל הרשום
+        <input id="codeOld" type="text" inputmode="numeric" maxlength="6" dir="ltr">
+      </label>
+      <label>קוד שנשלח למייל החדש
+        <input id="codeNew" type="text" inputmode="numeric" maxlength="6" dir="ltr">
+      </label>
+      <button id="confirm">אישור</button>
+    </div>
+
+    <p id="msg"></p>
+    <small>בקו תשמעו את השמות שבחרתם (למשל "אישי" ו"עבודה") ולא את הכתובות עצמן. שני הקודים נדרשים כדי שאף אחד לא יוכל להוסיף כתובת למספר שאינו שלו.</small>
+    <a class="back" href="/">חזרה לדף הראשי</a>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const LABELS = ['אישי', 'עבודה', 'בית', 'משרד', 'ראשי', 'נוסף'];
+    for (const id of ['label1', 'label2'])
+      LABELS.forEach((l) => $(id).add(new Option(l, l)));
+    $('label2').value = 'עבודה';
+
+    async function call(body) {
+      const res = await fetch('/api/add-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      return res.json();
+    }
+
+    $('start').onclick = async () => {
+      $('start').disabled = true;
+      $('msg').textContent = 'שולח...';
+      try {
+        const data = await call({
+          action: 'start', phone: $('phone').value, email2: $('email2').value,
+          label1: $('label1').value, label2: $('label2').value
+        });
+        $('msg').textContent = data.message;
+        if (data.sent) $('step2').style.display = 'block';
+      } catch { $('msg').textContent = 'משהו השתבש, נסו שוב'; }
+      $('start').disabled = false;
+    };
+
+    $('confirm').onclick = async () => {
+      $('confirm').disabled = true;
+      try {
+        const data = await call({
+          action: 'confirm', phone: $('phone').value,
+          codeOld: $('codeOld').value, codeNew: $('codeNew').value
+        });
+        $('msg').textContent = data.message;
+        if (data.done) { $('step1').style.display = 'none'; $('step2').style.display = 'none'; }
+      } catch { $('msg').textContent = 'משהו השתבש, נסו שוב'; }
+      $('confirm').disabled = false;
+    };
+  </script>
+</body>
+</html>

@@ -31,13 +31,21 @@ export default async function handler(req, res) {
   if (last(req.query.hangup) === 'yes') return reply('ok');
 
   try {
-    const [user] = await db(`users?phone=eq.${phone}&select=email`);
+    const [user] = await db(`users?phone=eq.${phone}&select=email,email2,label1,label2`);
 
     // משתמש רשום: הקלטת הודעה
     if (user) {
       if (code) return reply('id_list_message=t-נרשמת בהצלחה');
-      if (!rec) return reply('read=t-שלום הגעתם לטוקמייל הקליטו את הודעתכם באופן ברור ובסיום סולמית=rec,no,record');
-      waitUntil(processMessage(rec, phone, user.email).catch(console.error));
+      // למי שיש שני מיילים: בחירה לאן לשלוח
+      let target = user.email;
+      if (user.email2) {
+        const choice = last(req.query.choice);
+        if (choice !== '1' && choice !== '2')
+          return reply(`read=t-שלום הגעתם לטוקמייל לשליחה למייל ${user.label1 || 'ראשון'} הקישו 1 לשליחה למייל ${user.label2 || 'שני'} הקישו 2=choice,no,1,1,10,Number,no,no`);
+        if (choice === '2') target = user.email2;
+      }
+      if (!rec) return reply(`read=t-${user.email2 ? '' : 'שלום הגעתם לטוקמייל '}הקליטו את הודעתכם באופן ברור ובסיום סולמית=rec,no,record`);
+      waitUntil(processMessage(rec, phone, target).catch(console.error));
       return reply('id_list_message=t-ההקלטה נשמרה ומחכה לכם כבר במייל');
     }
 
