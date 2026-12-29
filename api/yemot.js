@@ -58,6 +58,9 @@ export default async function handler(req, res) {
     const [wait] = await db(`pending?phone=eq.${phone}&created_at=gt.${since}`);
     if (!wait || wait.attempts >= 5)
       return reply('id_list_message=t-יש להירשם באתר ולקבל קוד');
+    // מייל שני חייב אימות בקישור לפני השלמת ההרשמה
+    if (wait.email2 && !wait.email2_verified)
+      return reply('id_list_message=t-יש ללחוץ על קישור האישור שנשלח למייל השני ואז להתקשר שוב');
     if (!code) return reply('read=t-נא להמתין לסיום ההודעה ואז להקיש את הקוד בן שש הספרות שקיבלתם במייל ובסיום סולמית=code,no,6,1,15,Number,no,no');
 
     // אבחון בלבד: אורך הקוד שהתקבל (הקוד עצמו לא נרשם)
@@ -80,6 +83,9 @@ export default async function handler(req, res) {
         email: wait.email,
         name: wait.name,
         marketing_consent: wait.marketing_consent,
+        email2: wait.email2 || null,
+        label1: wait.email2 ? wait.label1 : null,
+        label2: wait.email2 ? wait.label2 : null,
         consent_at: wait.marketing_consent ? new Date().toISOString() : null
       })
     });

@@ -20,6 +20,14 @@
     <input id="name" type="text" placeholder="שם מלא">
     <input id="phone" type="tel" placeholder="מספר טלפון">
     <input id="email" type="email" placeholder="כתובת מייל" dir="ltr">
+    <label><input id="two" type="checkbox"> יש לי מייל נוסף ואני רוצה לבחור לאיזה מהם לשלוח כל הודעה</label>
+    <div id="second" style="display:none">
+      <input id="email2" type="email" placeholder="המייל הנוסף" dir="ltr">
+      <input id="label1" type="text" maxlength="15" list="names" placeholder="שם למייל הראשון, למשל: אישי">
+      <input id="label2" type="text" maxlength="15" list="names" placeholder="שם למייל הנוסף, למשל: בית">
+      <datalist id="names"><option value="אישי"><option value="בית"><option value="משרד"><option value="של אמא"><option value="של אבא"><option value="הראשי"><option value="הנוסף"></datalist>
+      <small style="margin-top:6px">שמות בעברית בלבד, ריק = "ראשון" ו"שני". שתי הכתובות מאומתות: קוד לראשונה, וקישור אישור לנוספת.</small>
+    </div>
     <label><input id="consent" type="checkbox"> אני מאשר/ת קבלת דיוור והודעות במייל</label>
     <button id="send">שלחו לי קוד</button>
     <p id="msg"></p>
@@ -29,6 +37,7 @@
   </main>
   <script>
     const $ = (id) => document.getElementById(id);
+    $('two').onchange = () => { $('second').style.display = $('two').checked ? 'block' : 'none'; };
     $('send').onclick = async () => {
       $('send').disabled = true;
       $('msg').textContent = 'שולח...';
@@ -40,7 +49,10 @@
             name: $('name').value,
             phone: $('phone').value,
             email: $('email').value,
-            consent: $('consent').checked
+            consent: $('consent').checked,
+            email2: $('two').checked ? $('email2').value : '',
+            label1: $('label1').value,
+            label2: $('label2').value
           })
         });
         const data = await res.json();
