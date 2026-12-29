@@ -36,9 +36,9 @@ export default async function handler(req, res) {
     // משתמש רשום: הקלטת הודעה
     if (user) {
       if (code) return reply('id_list_message=t-נרשמת בהצלחה');
-      if (!rec) return reply('read=t-שלום הגעתם לטוקמייל הקליטו את הודעתכם ולאחר מכן הקישו סולמית וההודעה תגיע למייל=rec,no,record');
+      if (!rec) return reply('read=t-שלום הגעתם לטוקמייל הקליטו את הודעתכם באופן ברור ובסיום סולמית=rec,no,record');
       waitUntil(processMessage(rec, phone, user.email).catch(console.error));
-      return reply('id_list_message=t-ההודעה התקבלה');
+      return reply('id_list_message=t-ההקלטה נשמרה ומחכה לכם כבר במייל');
     }
 
     // ממתין לאימות: הקשת קוד
