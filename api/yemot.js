@@ -61,7 +61,7 @@ export default async function handler(req, res) {
     // מייל שני חייב אימות בקישור לפני השלמת ההרשמה
     if (wait.email2 && !wait.email2_verified)
       return reply('id_list_message=t-יש ללחוץ על קישור האישור שנשלח למייל השני ואז להתקשר שוב');
-    if (!code) return reply('read=t-נא להמתין לסיום ההודעה ואז להקיש את הקוד בן שש הספרות שקיבלתם במייל ובסיום סולמית=code,no,6,1,15,Number,no,no');
+    if (!code) return reply('read=t-נא להמתין לסיום ההודעה ואז להקיש את הקוד בן שש הספרות שקיבלתם במייל ובסיום סולמית=code,no,6,1,15,Tap,no,no');
 
     // אבחון בלבד: אורך הקוד שהתקבל (הקוד עצמו לא נרשם)
     console.log('code-entry length:', String(code).length);
