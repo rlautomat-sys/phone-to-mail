@@ -1,6 +1,6 @@
 
 import { waitUntil } from '@vercel/functions';
-import { enqueue, deliver, retryOutbox } from '../lib/outbox.js';
+import { claimRecording, enqueue, deliver, retryOutbox } from '../lib/outbox.js';
 
 const db = async (path, options = {}) => {
   const res = await fetch(process.env.SUPABASE_URL + '/rest/v1/' + path, {
@@ -43,7 +43,29 @@ export default async function handler(req, res) {
     .replace(/\D/g, '').replace(/^972/, '0');
   const rec = last(req.query.rec);
   const code = last(req.query.code);
-  if (last(req.query.hangup) === 'yes') return reply('ok');
+  const callId = String(last(req.query.ApiCallId) || last(req.query.ApiYFCallId) || '').slice(0, 100);
+
+  // המתקשרת ניתקה. אם הייתה הקלטה שעוד לא טופלה (ניתוק בלי סולמית), שולחים אותה.
+  // קוד הרשמה לעולם לא נבדק כאן.
+  if (last(req.query.hangup) === 'yes') {
+    try {
+      if (!rec || !callId) {
+        // אבחון זמני: שמות הפרמטרים בלבד, בלי ערכים
+        console.log('hangup without recording, params:', Object.keys(req.query).join(','));
+        return reply('ok');
+      }
+      const [user] = await db(`users?phone=eq.${phone}&select=email,email2`);
+      if (user && await claimRecording(callId, rec)) {
+        const target = user.email2 && last(req.query.choice) === '2' ? user.email2 : user.email;
+        const item = await enqueue(rec, phone, target);
+        console.log('recording saved on hangup');
+        waitUntil(deliver({ ...item, hungUp: true }, 4).then(retryOutbox).catch(console.error));
+      }
+    } catch (error) {
+      console.error(error);
+    }
+    return reply('ok');
+  }
 
   try {
     const [user] = await db(`users?phone=eq.${phone}&select=email,email2,label1,label2`);
@@ -59,10 +81,13 @@ export default async function handler(req, res) {
           return reply(`read=t-שלום הגעתם לטוקמייל לשליחה ${mailName(safeLabel(user.label1, 'ראשון'))} הקישו 1 לשליחה ${mailName(safeLabel(user.label2, 'שני'))} הקישו 2=choice,no,1,1,10,No,no,no`);
         if (choice === '2') target = user.email2;
       }
-      if (!rec) return reply(`read=t-${user.email2 ? '' : 'שלום הגעתם לטוקמייל '}הקליטו את הודעתכם באופן ברור ובסיום סולמית=rec,no,record`);
-      await enqueue(rec, phone, target);
-      // קודם ההודעה הנוכחית, ואחריה הודעות קודמות שנתקעו
-      waitUntil(deliver({ path: rec, phone, email: target }, 4).then(retryOutbox).catch(console.error));
+      if (!rec) return reply(`read=t-${user.email2 ? '' : 'שלום הגעתם לטוקמייל '}הקליטו את הודעתכם באופן ברור ובסיום סולמית=rec,no,record,,,,yes`);
+      // אותה הקלטה באותה שיחה מטופלת פעם אחת בלבד
+      if (await claimRecording(callId, rec)) {
+        const item = await enqueue(rec, phone, target);
+        // קודם ההודעה הנוכחית, ואחריה הודעות קודמות שנתקעו
+        waitUntil(deliver(item, 4).then(retryOutbox).catch(console.error));
+      }
       return reply('id_list_message=t-ההקלטה נשמרה ומחכה לכם כבר במייל');
     }
 
