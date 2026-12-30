@@ -117,7 +117,7 @@ export default async function handler(req, res) {
           method: 'PATCH', body: JSON.stringify({ email2: null, label1: null, label2: null })
         });
       } else {
-        for (const table of ['users', 'pending', 'email_pending', 'messages'])
+        for (const table of ['users', 'pending', 'email_pending', 'messages', 'outbox'])
           await db(`${table}?phone=eq.${phone}`, { method: 'DELETE' });
       }
       await db(`manage_pending?phone=eq.${phone}`, { method: 'DELETE' });

@@ -1,6 +1,6 @@
 
 import { waitUntil } from '@vercel/functions';
-import { processMessage } from '../lib/process.js';
+import { enqueue, deliver, retryOutbox } from '../lib/outbox.js';
 
 const db = async (path, options = {}) => {
   const res = await fetch(process.env.SUPABASE_URL + '/rest/v1/' + path, {
@@ -60,7 +60,9 @@ export default async function handler(req, res) {
         if (choice === '2') target = user.email2;
       }
       if (!rec) return reply(`read=t-${user.email2 ? '' : 'שלום הגעתם לטוקמייל '}הקליטו את הודעתכם באופן ברור ובסיום סולמית=rec,no,record`);
-      waitUntil(processMessage(rec, phone, target).catch(console.error));
+      await enqueue(rec, phone, target);
+      // קודם ההודעה הנוכחית, ואחריה הודעות קודמות שנתקעו
+      waitUntil(deliver({ path: rec, phone, email: target }, 4).then(retryOutbox).catch(console.error));
       return reply('id_list_message=t-ההקלטה נשמרה ומחכה לכם כבר במייל');
     }
 
