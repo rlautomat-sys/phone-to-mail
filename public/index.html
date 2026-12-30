@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TalkMail – מה שהקלטתם לא נשכח</title>
-<meta name="description" content="מתקשרים, מקליטים מה צריך לזכור, וההודעה מחכה במייל כטקסט. בלי סמארטפון ובלי אינטרנט בטלפון.">
+<title>TalkMail – נזכרתם? פשוט מתקשרים ומדברים</title>
+<meta name="description" content="נזכרתם במשהו חשוב ואין לכם איפה לרשום? מחייגים, אומרים מה שצריך לזכור, וההודעה מגיעה למייל כטקסט כתוב. עובד מכל טלפון, גם בלי סמארטפון ובלי אינטרנט.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
@@ -32,8 +32,14 @@ nav .reg:hover{background:#1558b8;color:#fff}
 .hero{background:linear-gradient(180deg,var(--tint),#fff)}
 .hero .w{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;padding:60px 0 70px}
 .pill{display:inline-block;background:#FEF3C7;color:#7a5a00;font-weight:700;font-size:15px;padding:4px 16px;border-radius:99px;margin-bottom:18px}
-h1{font-size:clamp(38px,6vw,68px);font-weight:800;letter-spacing:-1px}
-.lead{font-size:clamp(20px,2.3vw,24px);color:var(--grey);margin:18px 0 28px;max-width:32ch}
+h1{font-size:clamp(34px,5vw,56px);font-weight:800;letter-spacing:-1px}
+.lead{font-size:clamp(20px,2.3vw,23px);color:var(--grey);margin:18px 0 10px;max-width:38ch}
+.lead2{font:700 clamp(21px,2.4vw,25px) "Rubik","Assistant",sans-serif;margin:0 0 18px}
+.checks{list-style:none;padding:0;margin:0 0 26px}
+.checks li{position:relative;padding-inline-start:34px;margin-bottom:6px;font-weight:600}
+.checks li::before{content:"✔";position:absolute;inset-inline-start:0;color:var(--green);font-weight:800}
+.go{background:var(--blue);color:#fff}
+.go:hover{background:#1558b8}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .btn{font:700 18px "Assistant",Arial,sans-serif;border:2px solid transparent;border-radius:99px;padding:12px 26px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
 .call{background:var(--green);color:#fff;font-size:22px;padding:14px 30px;direction:ltr}
@@ -134,14 +140,21 @@ footer p{margin:10px 0 0;max-width:80ch}
 <div class="hero">
  <div class="w">
   <div>
-   <span class="pill">שירות ניסיוני וחינמי</span>
-   <h1>מה שהקלטתם<br>לא נשכח.</h1>
-   <p class="lead">מטלה, תזכורת, רעיון, ואתם לא ליד מחשב? הקליטו, וההודעה מחכה לכם במייל.</p>
+   <span class="pill">השירות בהרצה, וכרגע ללא עלות</span>
+   <h1>נזכרתם במשהו חשוב,<br>ואין לכם איפה לרשום? 📞</h1>
+   <p class="lead">בדרך, בתור או באמצע הבישול, דווקא אז צצים הרעיונות והמשימות. ועד שמגיעים למחשב, הכול כבר פרח מהראש.</p>
+   <p class="lead2">עם TalkMail פשוט מתקשרים ומדברים.</p>
+   <ul class="checks">
+    <li>עובד מכל טלפון, גם בלי סמארטפון ובלי אינטרנט</li>
+    <li>מתאים לתזכורות, למשימות ולרעיונות</li>
+    <li>נרשמים פעם אחת, בערך דקה, וזהו</li>
+   </ul>
    <div class="row">
+    <a class="btn go" href="/register.html">להרשמה</a>
     <a class="btn call" href="tel:0795420834"><bdi dir="ltr">079-5420834</bdi> 📞</a>
     <button class="copy" type="button" id="copy">העתקת המספר</button>
    </div>
-   <p class="cap">עוד לא רשומים? <a href="/register.html" style="color:var(--blue);font-weight:700">ההרשמה באתר לוקחת דקה</a></p>
+   <p class="cap">אחרי ההרשמה מתקשרים ל-<bdi dir="ltr">079-5420834</bdi>, מקישים את הקוד שקיבלתם במייל ומתחילים להקליט.</p>
   </div>
 
   <div class="inbox" role="img" aria-label="דוגמה להודעה שמגיעה לתיבת המייל: לשלוח אישור לימודים לרב קו. לבצע העברה של 500 ש״ח לדודה. לקבוע תור בקופת חולים.">
@@ -161,13 +174,13 @@ footer p{margin:10px 0 0;max-width:80ch}
 <section id="how">
  <div class="w">
   <h2>איך זה עובד?</h2>
-  <p class="sec-lead">נרשמים פעם אחת, ומשם זה רק שיחת טלפון.</p>
+  <p class="sec-lead">נרשמים פעם אחת, בערך דקה, ומשם זה רק שיחת טלפון.</p>
   <div class="when"><span>שלבים 1–2: פעם אחת</span><span>שלבים 3–4: בכל פעם</span></div>
   <ol class="steps">
    <li><div class="n">1</div><h3>נרשמים באתר</h3><p>שם, טלפון ומייל. אפשר מכל מחשב או סמארטפון, גם של בן משפחה או חבר.</p></li>
-   <li><div class="n">2</div><h3>מקישים קוד</h3><p>הקוד מגיע למייל. מתקשרים מהטלפון שנרשם ומקישים אותו פעם אחת.</p></li>
-   <li><div class="n">3</div><h3>מקליטים</h3><p>מתקשרים, אומרים מה צריך לזכור, ומסיימים.</p></li>
-   <li><div class="n">4</div><h3>קוראים במחשב</h3><p>ההודעה מחכה במייל כטקסט, עם ההקלטה מצורפת.</p></li>
+   <li><div class="n">2</div><h3>מקישים קוד</h3><p>מתקשרים ל-<bdi dir="ltr">079-5420834</bdi> מהטלפון שנרשם ומקישים את הקוד שקיבלתם במייל.</p></li>
+   <li><div class="n">3</div><h3>מדברים</h3><p>מחייגים, אומרים מה שצריך לזכור ומנתקים.</p></li>
+   <li><div class="n">4</div><h3>קוראים במייל</h3><p>ההודעה מגיעה אליכם למייל כטקסט כתוב, וההקלטה המקורית מצורפת אליה.</p></li>
   </ol>
  </div>
 </section>
@@ -179,7 +192,7 @@ footer p{margin:10px 0 0;max-width:80ch}
   <h2>שאלות נפוצות</h2>
   <p class="sec-lead">הכל לפני שמתחילים.</p>
   <div class="list">
-   <details><summary>כמה זה עולה?</summary><p>כרגע השירות ניסיוני וחינמי.</p></details>
+   <details><summary>כמה זה עולה?</summary><p>השירות בהרצה, וכרגע הוא ללא עלות.</p></details>
    <details><summary>צריך אינטרנט בטלפון?</summary><p>לא. מספיק טלפון שיכול להתקשר. אינטרנט נחוץ רק להרשמה הראשונה ולקריאת ההודעות במחשב.</p></details>
    <details><summary>הטלפון שלי מסונן. אפשר להתקשר?</summary><p>אם הסינון חוסם חיוג למספרים שלא אושרו, יש לבקש מחברת הסינון להוסיף את המספר 079-5420834 לרשימת המספרים המותרים.</p></details>
    <details><summary>מה קורה עם ההקלטות שלי?</summary><p>ההקלטות מתומללות בשירותים חיצוניים (ElevenLabs וגוגל) ונשלחות לכתובת המייל שנרשמה, ורק אליה. פרטי הטלפון והמייל נשמרים במערכת.</p></details>
@@ -191,8 +204,8 @@ footer p{margin:10px 0 0;max-width:80ch}
 
 <section class="cta">
  <div class="w">
-  <h2>מה שהקלטתם לא נשכח.</h2>
-  <p>נזכרתם במשהו? המספר כאן.</p>
+  <h2>נזכרתם במשהו? פשוט מתקשרים ומדברים.</h2>
+  <p>נרשמים פעם אחת, בערך דקה, וזהו.</p>
   <div class="row">
    <a class="btn call" href="tel:0795420834"><bdi dir="ltr">079-5420834</bdi> 📞</a>
    <a class="btn blue" href="/register.html">הרשמה לשירות</a>
@@ -204,7 +217,7 @@ footer p{margin:10px 0 0;max-width:80ch}
 <footer>
  <div class="w">
   <a class="logo" href="#" aria-label="TalkMail"><svg aria-hidden="true"><use href="#mark"/></svg><span><span class="t">Talk</span><span class="m">Mail</span></span></a>
-  <p>השירות ניסיוני וחינמי כרגע. מספר הטלפון והמייל נשמרים במערכת. ההקלטות מתומללות ומתוקנות באמצעות שירותים חיצוניים (ElevenLabs וגוגל) ונשלחות לכתובת המייל שנרשמה. התמלול אוטומטי ועלול להכיל שגיאות.</p>
+  <p>השירות בהרצה, וכרגע ללא עלות. מספר הטלפון והמייל נשמרים במערכת. ההקלטות מתומללות ומתוקנות באמצעות שירותים חיצוניים (ElevenLabs וגוגל) ונשלחות לכתובת המייל שנרשמה. התמלול אוטומטי ועלול להכיל שגיאות.</p>
  </div>
 </footer>
 
