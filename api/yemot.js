@@ -21,6 +21,17 @@ const db = async (path, options = {}) => {
 const safeLabel = (value, fallback) =>
   String(value || '').replace(/[^א-ת ]/g, '').trim().slice(0, 15) || fallback;
 
+// ניסוח טבעי בהקראה: "למייל האישי", "למייל של העבודה", "למייל של צביקה"
+const ADJECTIVES = ['אישי', 'פרטי', 'ראשון', 'שני', 'ראשי', 'משני', 'נוסף', 'עסקי', 'משרדי', 'ביתי', 'משפחתי', 'רגיל', 'חדש', 'ישן'];
+const PLACES = ['עבודה', 'בית', 'משרד', 'עסק', 'משפחה', 'כולל', 'ישיבה', 'סמינר', 'חנות'];
+export const mailName = (label) => {
+  const bare = label.replace(/^ה/, '');
+  if (label.startsWith('של ')) return 'למייל ' + label;
+  if (ADJECTIVES.includes(label) || ADJECTIVES.includes(bare)) return 'למייל ה' + (ADJECTIVES.includes(label) ? label : bare);
+  if (PLACES.includes(label) || PLACES.includes(bare)) return 'למייל של ה' + (PLACES.includes(label) ? label : bare);
+  return 'למייל של ' + label;
+};
+
 const last = (value) => Array.isArray(value) ? value.at(-1) : value;
 
 export default async function handler(req, res) {
@@ -45,7 +56,7 @@ export default async function handler(req, res) {
       if (user.email2) {
         const choice = last(req.query.choice);
         if (choice !== '1' && choice !== '2')
-          return reply(`read=t-שלום הגעתם לטוקמייל לשליחה למייל ${safeLabel(user.label1, 'ראשון')} הקישו 1 לשליחה למייל ${safeLabel(user.label2, 'שני')} הקישו 2=choice,no,1,1,10,No,no,no`);
+          return reply(`read=t-שלום הגעתם לטוקמייל לשליחה ${mailName(safeLabel(user.label1, 'ראשון'))} הקישו 1 לשליחה ${mailName(safeLabel(user.label2, 'שני'))} הקישו 2=choice,no,1,1,10,No,no,no`);
         if (choice === '2') target = user.email2;
       }
       if (!rec) return reply(`read=t-${user.email2 ? '' : 'שלום הגעתם לטוקמייל '}הקליטו את הודעתכם באופן ברור ובסיום סולמית=rec,no,record`);
